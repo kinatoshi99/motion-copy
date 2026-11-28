@@ -12,8 +12,9 @@ fi
 # YouTube needs a JS runtime: yt-dlp only enables deno by default, so name whichever one is installed.
 js=(); for r in deno node bun; do command -v "$r" >/dev/null && { js=(--js-runtimes "$r"); break; }; done
 [ ${#js[@]} -gt 0 ] || echo "fetch.sh: no deno/node/bun found; YouTube may offer few or no formats" >&2
-# Prefer H.264 (plays in Chromium; TikTok otherwise often picks H.265) at up to 1080p, always end as mp4.
-# Separate video+audio first: YouTube's combined format 18 often answers 403 from cloud IPs. TikTok/X only have combined.
-yt-dlp -q --no-playlist ${js[@]+"${js[@]}"} -S 'vcodec:h264,res:1080,acodec:m4a' -f 'bv+ba/b' \
+# Highest resolution up to 1080p (frames are what get analysed), H.264 when there is a choice, always end as mp4.
+# bv* also weighs combined formats (TikTok has H.264 combined beside H.265 video-only); YouTube's combined
+# format 18 is skipped because it often answers 403 from cloud IPs.
+yt-dlp -q --no-playlist ${js[@]+"${js[@]}"} -S 'res:1080,vcodec:h264,acodec:m4a' -f 'bv*[format_id!=18]+ba/b' \
   --merge-output-format mp4 --remux-video mp4 -o "$out/src.%(ext)s" "${@:3}" -- "$url"
 ffprobe -v error -select_streams v:0 -show_entries format=duration:stream=width,height,r_frame_rate -of compact "$out/src.mp4"
