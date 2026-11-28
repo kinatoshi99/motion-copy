@@ -12,8 +12,12 @@ Scripts live next to this file in `scripts/`. Work in a scratch directory (not t
 ## 1. Get the video
 
 - Local file: use it directly.
-- URL: `bash scripts/fetch.sh <url> <workdir>` (installs `yt-dlp` with pip if missing, downloads to `<workdir>/src.mp4`, prints duration/size/fps).
-- If the download fails with a proxy 403 (host not allowed), the environment's network blocks it: allow the host through the environment tools (for X: `x.com`, `api.x.com`, `twitter.com`, `api.twitter.com`, `video.twimg.com`, `pbs.twimg.com`, `abs.twimg.com`), or ask the user to upload the file.
+- URL: `bash scripts/fetch.sh <url> <workdir> [extra yt-dlp args]` (installs or upgrades `yt-dlp` with pip if needed, picks the highest resolution up to 1080p and H.264 when there is a choice, downloads to `<workdir>/src.mp4`, prints duration/size/fps). Works for YouTube, TikTok (including `vm.tiktok.com`, `vt.tiktok.com` and `tiktok.com/t/` short links) and X links.
+- If the download fails with a proxy 403 (host not allowed), the environment's network blocks it: allow the hosts through the environment tools, or ask the user to upload the file.
+  - YouTube: `www.youtube.com`, `youtube.com`, `m.youtube.com`, `youtu.be`, plus `*.googlevideo.com`. The video comes from a different `rrN---sn-….googlevideo.com` host on each request, so exact hosts do not work: the wildcard (set by the user in Settings) or unrestricted access is needed.
+  - TikTok: `www.tiktok.com`, `tiktok.com`, `vm.tiktok.com`, `vt.tiktok.com`, plus the video CDN host the error names (e.g. `v19-webapp-prime.us.tiktok.com`).
+  - X: `x.com`, `api.x.com`, `twitter.com`, `api.twitter.com`, `video.twimg.com`, `pbs.twimg.com`, `abs.twimg.com`.
+- YouTube "Sign in to confirm you're not a bot" or HTTP 429: the IP is rate-limited (common in cloud sandboxes). Wait a few minutes and retry, or ask the user for a cookies file and pass `--cookies <file>` as an extra argument.
 - `ffmpeg` is normally present; if not, `apt-get install -y ffmpeg`.
 
 ## 2. Extract frames and look at them in order

@@ -3,7 +3,7 @@
 A [Claude Code](https://claude.com/claude-code) skill that reverse-engineers a short animation video
 and rebuilds it as a single HTML page.
 
-Give it a clip (file, or an X / YouTube link). It will:
+Give it a clip (file, or a YouTube / TikTok / X link). It will:
 
 1. Download the video and split it into frames with `ffmpeg`.
 2. Read the frames in order and work out **what moves, for how long, with which easing, and in what order**.
@@ -32,9 +32,19 @@ or call it with `/motion-copy`.
 | `ffmpeg` / `ffprobe` | frame extraction, contact sheets |
 | `node` + `playwright` (with Chromium) | rendering the page for comparison |
 | `python3` | small helpers |
-| `yt-dlp` | downloading from links (installed with pip on first use) |
+| `yt-dlp` | downloading from links (installed or upgraded with pip on first use) |
+| `deno`, `node` or `bun` | YouTube links (yt-dlp solves YouTube's JS challenges with it) |
 
-If the sandbox has a network allow-list, add the video host (for X: `x.com`, `twitter.com`, `video.twimg.com`).
+If the sandbox has a network allow-list, add the video hosts:
+
+| Site | Hosts |
+|---|---|
+| YouTube | `www.youtube.com`, `youtube.com`, `m.youtube.com`, `youtu.be`, `*.googlevideo.com` (the video host changes per request, so it needs the wildcard) |
+| TikTok | `www.tiktok.com`, `tiktok.com`, `vm.tiktok.com`, `vt.tiktok.com`, `*.tiktok.com` (video CDN, e.g. `v19-webapp-prime.us.tiktok.com`) |
+| X | `x.com`, `twitter.com`, `video.twimg.com` |
+
+If YouTube answers "Sign in to confirm you're not a bot" (common from cloud IPs), pass cookies through to yt-dlp:
+`bash scripts/fetch.sh <url> <workdir> --cookies-from-browser chrome` (or `--cookies cookies.txt`).
 
 ## Try it
 
